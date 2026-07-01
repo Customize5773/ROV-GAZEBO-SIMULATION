@@ -46,7 +46,7 @@ Headless (server saja, untuk cloud/CI):
 ros2 launch hydroships_bringup hydroships_sim.launch.py headless:=true
 ```
 
-Kendali keyboard (terminal terpisah, setelah `source install/setup.bash`):
+Kendali keyboard **mode manual** (terminal terpisah, setelah `source install/setup.bash`):
 
 ```bash
 ros2 run hydroships_control teleop_keyboard
@@ -54,6 +54,20 @@ ros2 run hydroships_control teleop_keyboard
 
 Tombol: `w/s` surge, `a/d` sway, `i/k` heave (**k = menyelam**), `j/l` yaw,
 `u/o` roll, `t/g` pitch, `+/-` besaran, `spasi` stop, `x` keluar.
+
+### Mode STABILIZED (Milestone 2) — depth-hold & heading-hold
+
+Kedalaman & heading ditahan otomatis oleh PID; pilot cukup mengemudi horizontal.
+
+```bash
+ros2 launch hydroships_bringup hydroships_stabilized.launch.py
+# terminal lain:
+ros2 run hydroships_control teleop_stabilized
+```
+
+Tombol: `w/s` surge, `a/d` sway, `i/k` **ubah setpoint kedalaman** (k = lebih
+dalam), `j/l` **ubah setpoint heading**, `spasi` stop horizontal, `x` keluar.
+Gain PID ada di `src/hydroships_control/config/gains.yaml`.
 
 ## Verifikasi cepat (smoke test)
 
@@ -82,7 +96,8 @@ ros2 topic pub -r 10 /hydroships/cmd_vel geometry_msgs/msg/Twist \
 src/
   hydroships_description/  # URDF/xacro model + plugin gz (Thruster/Hydrodynamics/Odometry)
   hydroships_gazebo/       # world kolam, bridge.yaml, sim.launch.py
-  hydroships_control/      # thruster_allocator, teleop_keyboard
+  hydroships_control/      # allocation, pid, thruster_allocator, stabilizer, teleop*
+                           #   config/gains.yaml, test/ (pytest)
   hydroships_bringup/      # launch top-level
 docs/
   ARCHITECTURE.md          # diagram sistem + kontrak interface topic (untuk GUI tim)
@@ -96,7 +111,7 @@ scripts/
 | Milestone | Tujuan | Status |
 |---|---|---|
 | **M1 — Vehicle & Dinamika** | Model + hidrodinamika + 6 thruster + teleop; bergerak & menyelam | ✅ |
-| M2 — Kendali & Stabilisasi | PID depth-hold & heading-hold, altitude-from-bottom | ⏳ |
+| **M2 — Kendali & Stabilisasi** | PID depth-hold & heading-hold (stabilizer + teleop_stabilized) | ✅ |
 | M3 — Sensor & Persepsi | 2 kamera, IMU, depth sensor, deteksi QR (A/B/C/D) | ⏳ |
 | M4 — Arena Lomba | Kolam, gate/obstacle warna, marker QR, payload, docking | ⏳ |
 | M5 — Manipulator | Gripper 2-DOF, grasp payload | ⏳ |

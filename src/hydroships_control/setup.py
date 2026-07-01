@@ -15,6 +15,8 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'),
             glob('launch/*.launch.py')),
+        (os.path.join('share', package_name, 'config'),
+            glob('config/*.yaml')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -27,6 +29,8 @@ setup(
         'console_scripts': [
             'thruster_allocator = hydroships_control.thruster_allocator:main',
             'teleop_keyboard = hydroships_control.teleop_keyboard:main',
+            'stabilizer = hydroships_control.stabilizer:main',
+            'teleop_stabilized = hydroships_control.teleop_stabilized:main',
         ],
     },
 )
